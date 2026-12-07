@@ -95,7 +95,7 @@ router.post("/login", async (req, res) => {
 
 router.get("/me", requireAuth, async (req, res) => {
   try {
-    const user = await User.findById(req.userId).select("name email role");
+    const user = await User.findById(req.userId).select("name email role academicProfile");
 
     if (!user) {
       return res.status(401).json({ message: "This account no longer exists." });
@@ -106,12 +106,60 @@ router.get("/me", requireAuth, async (req, res) => {
         id: user.id,
         name: user.name,
         email: user.email,
-        role: user.role
+        role: user.role,
+        academicProfile: user.academicProfile
       }
     });
   } catch (error) {
     console.error("Profile lookup failed:", error.name);
     return res.status(500).json({ message: "Unable to load your profile." });
+  }
+});
+
+router.put("/me/academics", requireAuth, async (req, res) => {
+  const { course, graduationYear, cgpa, activeBacklogs } = req.body || {};
+
+  if (typeof course !== "string" || !course.trim() || course.trim().length > 80) {
+    return res.status(400).json({ message: "Enter a course name of 1 to 80 characters." });
+  }
+
+  if (!Number.isInteger(graduationYear) || graduationYear < 2000 || graduationYear > 2100) {
+    return res.status(400).json({ message: "Enter a graduation year between 2000 and 2100." });
+  }
+
+  if (!Number.isFinite(cgpa) || cgpa < 0 || cgpa > 10) {
+    return res.status(400).json({ message: "CGPA must be a number between 0 and 10." });
+  }
+
+  if (!Number.isInteger(activeBacklogs) || activeBacklogs < 0) {
+    return res.status(400).json({ message: "Active backlogs must be a whole number of 0 or more." });
+  }
+
+  const academicProfile = {
+    course: course.trim(),
+    graduationYear,
+    cgpa,
+    activeBacklogs
+  };
+
+  try {
+    const user = await User.findOneAndUpdate(
+      { _id: req.userId, role: "student" },
+      { $set: { academicProfile } },
+      { new: true, runValidators: true }
+    ).select("academicProfile");
+
+    if (!user) {
+      return res.status(403).json({ message: "A student account is required." });
+    }
+
+    return res.json({
+      message: "Academic profile saved.",
+      academicProfile: user.academicProfile
+    });
+  } catch (error) {
+    console.error("Academic profile update failed:", error.name);
+    return res.status(500).json({ message: "Unable to save your academic profile." });
   }
 });
 
