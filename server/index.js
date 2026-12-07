@@ -3,11 +3,13 @@ require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
 const authRoutes = require("./routes/auth");
+const officerRoutes = require("./routes/officer");
 const app = express();
 const port = process.env.PORT || 5000;
 
 app.use(express.json());
 app.use("/api/auth", authRoutes);
+app.use("/api/officer", officerRoutes);
 app.get("/api/health", (req, res) => {
   const connected = mongoose.connection.readyState === 1;
 
