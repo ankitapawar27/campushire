@@ -5,6 +5,7 @@ const mongoose = require("mongoose");
 const authRoutes = require("./routes/auth");
 const officerRoutes = require("./routes/officer");
 const driveRoutes = require("./routes/drives");
+const applicationRoutes = require("./routes/applications");
 const app = express();
 const port = process.env.PORT || 5000;
 
@@ -12,6 +13,7 @@ app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/officer", officerRoutes);
 app.use("/api/drives", driveRoutes);
+app.use("/api/applications", applicationRoutes);
 app.get("/api/health", (req, res) => {
   const connected = mongoose.connection.readyState === 1;
 
