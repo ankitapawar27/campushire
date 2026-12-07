@@ -3,6 +3,7 @@ const bcrypt = require("bcryptjs");
 const User = require("../models/User");
 const jwt = require("jsonwebtoken");
 const router = express.Router();
+const requireAuth = require("../middleware/requireAuth");
 
 router.post("/register", async (req, res) => {
   const { name, email, password } = req.body || {};
@@ -91,4 +92,27 @@ router.post("/login", async (req, res) => {
     return res.status(500).json({ message: "Unable to log in." });
   }
 });
+
+router.get("/me", requireAuth, async (req, res) => {
+  try {
+    const user = await User.findById(req.userId).select("name email role");
+
+    if (!user) {
+      return res.status(401).json({ message: "This account no longer exists." });
+    }
+
+    return res.json({
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role
+      }
+    });
+  } catch (error) {
+    console.error("Profile lookup failed:", error.name);
+    return res.status(500).json({ message: "Unable to load your profile." });
+  }
+});
+
 module.exports = router;
