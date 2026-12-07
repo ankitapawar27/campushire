@@ -3,10 +3,11 @@ const mongoose = require("mongoose");
 const Drive = require("../models/Drive");
 const User = require("../models/User");
 const requireAuth = require("../middleware/requireAuth");
+const Application = require("../models/Application");
 
 const router = express.Router();
 
-router.get("/:id", requireAuth, async (req, res) => {
+async function loadDriveEligibility(req, res, next) {
   if (!mongoose.isObjectIdOrHexString(req.params.id)) {
     return res.status(400).json({ message: "Invalid drive ID." });
   }
@@ -36,15 +37,16 @@ router.get("/:id", requireAuth, async (req, res) => {
     // A student can view the drive before completing their profile.
     if (!profile.course || profile.graduationYear == null ||
         profile.cgpa == null || profile.activeBacklogs == null) {
-      return res.json({
-        drive,
-        driveOpen,
-        eligibility: {
+        res.locals.driveDetails = {
+         drive,
+         driveOpen,
+         eligibility: {
           status: "profile_incomplete",
           message: "Complete your academic profile to check eligibility.",
           checks: []
         }
-      });
+      };
+      return next();
     }
 
     const checks = [
@@ -76,17 +78,56 @@ router.get("/:id", requireAuth, async (req, res) => {
 
     const eligible = checks.every(check => check.met);
 
-    return res.json({
+    res.locals.driveDetails = {
       drive,
       driveOpen,
       eligibility: {
         status: eligible ? "eligible" : "ineligible",
         checks
       }
-    });
+    };
+    return next();
   } catch (error) {
     console.error("Drive lookup failed:", error.name);
     return res.status(500).json({ message: "Unable to load the drive." });
+  }
+};
+
+router.get("/:id", requireAuth, loadDriveEligibility, (req, res) => {
+  return res.json(res.locals.driveDetails);
+});
+
+router.post("/:id/apply", requireAuth, loadDriveEligibility, async (req, res) => {
+  const { drive, eligibility } = res.locals.driveDetails;
+
+  if (drive.deadline.getTime() <= Date.now()) {
+    return res.status(409).json({ message: "The application deadline has passed." });
+  }
+
+  if (eligibility.status !== "eligible") {
+    return res.status(403).json({
+      message: eligibility.message || "You do not meet this drive's requirements.",
+      eligibility
+    });
+  }
+
+  try {
+    const application = await Application.create({
+      student: req.userId,
+      drive: drive._id
+    });
+
+    return res.status(201).json({
+      message: "Application submitted.",
+      application
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({ message: "You already applied to this drive." });
+    }
+
+    console.error("Application submission failed:", error.name);
+    return res.status(500).json({ message: "Unable to submit your application." });
   }
 });
 
