@@ -1,4 +1,7 @@
+require("dotenv").config();
+
 const express = require("express");
+const mongoose = require("mongoose");
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -6,12 +9,35 @@ const port = process.env.PORT || 5000;
 app.use(express.json());
 
 app.get("/api/health", (req, res) => {
-  res.json({
+  const connected = mongoose.connection.readyState === 1;
+
+  res.status(connected ? 200 : 503).json({
     project: "CampusHire",
-    status: "ok"
+    status: connected ? "ok" : "unavailable",
+    database: connected ? "connected" : "disconnected"
   });
 });
 
-app.listen(port, () => {
-  console.log(`CampusHire API is running at http://localhost:${port}`);
-});
+async function startServer() {
+  if (!process.env.MONGODB_URI) {
+    console.error("MONGODB_URI is missing. Check server/.env.");
+    process.exit(1);
+  }
+
+  try {
+    await mongoose.connect(process.env.MONGODB_URI, {
+      dbName: "campushire",
+      serverSelectionTimeoutMS: 10000
+    });
+  } catch (error) {
+    console.error(`MongoDB connection failed (${error.name}).`);
+    process.exit(1);
+  }
+
+  console.log("MongoDB connected");
+  app.listen(port, () => {
+    console.log(`CampusHire API is running at http://localhost:${port}`);
+  });
+}
+
+startServer();
