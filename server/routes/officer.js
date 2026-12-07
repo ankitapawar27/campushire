@@ -2,6 +2,8 @@ const express = require("express");
 const requireAuth = require("../middleware/requireAuth");
 const requireOfficer = require("../middleware/requireOfficer");
 const Drive = require("../models/Drive");
+const mongoose = require("mongoose");
+const Application = require("../models/Application");
 const router = express.Router();
 
 router.use(requireAuth, requireOfficer);
@@ -40,6 +42,79 @@ router.post("/drives", async (req, res) => {
 
     console.error("Drive creation failed:", error.name);
     return res.status(500).json({ message: "Unable to publish the drive." });
+  }
+});
+
+// Check that the signed-in officer owns the requested drive.
+router.use("/drives/:driveId/applicants", async (req, res, next) => {
+  const { driveId } = req.params;
+
+  if (!mongoose.isObjectIdOrHexString(driveId)) {
+    return res.status(400).json({ message: "Invalid drive ID." });
+  }
+
+  try {
+    const drive = await Drive.findOne({
+      _id: driveId,
+      createdBy: req.userId
+    }).select("company jobRole");
+
+    if (!drive) {
+      return res.status(404).json({ message: "Drive not found for this officer." });
+    }
+
+    res.locals.drive = drive;
+    next();
+  } catch (error) {
+    console.error("Officer drive lookup failed:", error.name);
+    return res.status(500).json({ message: "Unable to load the drive." });
+  }
+});
+
+router.get("/drives/:driveId/applicants", async (req, res) => {
+  try {
+    const drive = res.locals.drive;
+    const applicants = await Application.find({ drive: drive._id })
+      .select("student stage createdAt")
+      .populate("student", "name email academicProfile.cgpa")
+      .sort({ createdAt: -1, _id: -1 })
+      .lean();
+
+    return res.json({ drive, applicants });
+  } catch (error) {
+    console.error("Applicant list failed:", error.name);
+    return res.status(500).json({ message: "Unable to load applicants." });
+  }
+});
+
+router.patch("/drives/:driveId/applicants/:applicationId/shortlist", async (req, res) => {
+  const { applicationId } = req.params;
+
+  if (!mongoose.isObjectIdOrHexString(applicationId)) {
+    return res.status(400).json({ message: "Invalid application ID." });
+  }
+
+  try {
+    const application = await Application.findOneAndUpdate(
+      {
+        _id: applicationId,
+        drive: res.locals.drive._id,
+        stage: "Applied"
+      },
+      { $set: { stage: "Shortlisted" } },
+      { new: true, runValidators: true }
+    ).select("stage updatedAt");
+
+    if (!application) {
+      return res.status(409).json({
+        message: "No application at the Applied stage matched this drive and application ID."
+      });
+    }
+
+    return res.json({ message: "Student shortlisted.", application });
+  } catch (error) {
+    console.error("Shortlist update failed:", error.name);
+    return res.status(500).json({ message: "Unable to shortlist the student." });
   }
 });
 
