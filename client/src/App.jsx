@@ -1,122 +1,107 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import {
+  BrowserRouter,
+  Link,
+  Navigate,
+  NavLink,
+  Outlet,
+  Route,
+  Routes,
+} from "react-router-dom";
+import "./App.css";
 
-function App() {
-  const [count, setCount] = useState(0)
+const pages = [
+  { path: "dashboard", label: "Dashboard" },
+  { path: "drives", label: "Drives" },
+  { path: "applications", label: "My Applications" },
+  { path: "profile", label: "Profile" },
+];
 
+function StudentLayout() {
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="app-shell">
+      <aside className="sidebar">
+        <Link className="brand" to="/student/dashboard" aria-label="CampusHire dashboard">
+          <span className="brand-mark" aria-hidden="true">CH</span>
+          CampusHire
+        </Link>
 
-      <div className="ticks"></div>
+        <nav className="navigation" aria-label="Student navigation">
+          {pages.map((page) => (
+            <NavLink
+              key={page.path}
+              to={`/student/${page.path}`}
+              className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}
+            >
+              {page.label}
+            </NavLink>
+          ))}
+        </nav>
+      </aside>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      <main className="workspace">
+        <Outlet />
+      </main>
+    </div>
+  );
 }
 
-export default App
+function Dashboard() {
+  return (
+    <>
+      <h1>Dashboard</h1>
+      <p className="page-intro">Your campus placement workspace.</p>
+
+      <div className="dashboard-links">
+        <Link className="action-card" to="/student/drives">
+          <h2>Explore drives <span aria-hidden="true">→</span></h2>
+          <p>Review job roles, application deadlines, and eligibility criteria.</p>
+        </Link>
+
+        <Link className="action-card" to="/student/applications">
+          <h2>Track applications <span aria-hidden="true">→</span></h2>
+          <p>Follow the progress of the drives you’ve applied to.</p>
+        </Link>
+      </div>
+    </>
+  );
+}
+
+function PageHeading({ title, description }) {
+  return (
+    <>
+      <h1>{title}</h1>
+      <p className="page-intro">{description}</p>
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Navigate to="/student/dashboard" replace />} />
+
+        <Route path="/student" element={<StudentLayout />}>
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<Dashboard />} />
+          <Route path="drives" element={
+            <PageHeading title="Drives" description="Explore campus opportunities and check your eligibility." />
+          } />
+          <Route path="applications" element={
+            <PageHeading title="My Applications" description="Track your placement applications and their current stages." />
+          } />
+          <Route path="profile" element={
+            <PageHeading title="Profile" description="Your account and academic details for placement eligibility." />
+          } />
+        </Route>
+
+        <Route path="*" element={
+          <main className="workspace">
+            <h1>Page not found</h1>
+            <Link to="/student/dashboard">Return to dashboard</Link>
+          </main>
+        } />
+      </Routes>
+    </BrowserRouter>
+  );
+}
