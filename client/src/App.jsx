@@ -8,7 +8,7 @@ import {
   Routes,
 } from "react-router-dom";
 import "./App.css";
-
+import StudentSession from "./StudentSession";
 const pages = [
   { path: "dashboard", label: "Dashboard" },
   { path: "drives", label: "Drives" },
@@ -16,12 +16,22 @@ const pages = [
   { path: "profile", label: "Profile" },
 ];
 
-function StudentLayout() {
+function StudentLayout({ user, onSignOut }) {
+  const words = user.name.trim().split(/\s+/);
+  const initials = (
+    words[0][0] + (words.length > 1 ? words[words.length - 1][0] : "")
+  ).toUpperCase();
   return (
     <div className="app-shell">
       <aside className="sidebar">
         <Link className="brand" to="/student/dashboard" aria-label="CampusHire dashboard">
-          <span className="brand-mark" aria-hidden="true">CH</span>
+          <img
+  className="brand-mark"
+  src="/campushire-mark.svg"
+  alt=""
+  width="38"
+  height="38"
+/>
           CampusHire
         </Link>
 
@@ -36,6 +46,18 @@ function StudentLayout() {
             </NavLink>
           ))}
         </nav>
+        <div className="sidebar-account">
+  <Link className="account-link" to="/student/profile">
+    <span className="account-avatar" aria-hidden="true">{initials}</span>
+    <span className="account-text">
+      <strong>{user.name}</strong>
+      <small>Student</small>
+    </span>
+  </Link>
+  <button type="button" className="signout-button" onClick={onSignOut}>
+    Sign out
+  </button>
+</div>
       </aside>
 
       <main className="workspace">
@@ -81,7 +103,11 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Navigate to="/student/dashboard" replace />} />
 
-        <Route path="/student" element={<StudentLayout />}>
+        <Route path="/student" element={
+  <StudentSession>
+    {(user, signOut) => <StudentLayout user={user} onSignOut={signOut} />}
+  </StudentSession>
+}>
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="drives" element={
