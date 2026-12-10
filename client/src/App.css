@@ -189,3 +189,28 @@
 
   .signout-button { margin: 0; }
 }
+.auth-switch {
+  margin-top: 22px;
+  color: #52617a;
+  font-size: 14px;
+  text-align: center;
+}
+
+.auth-switch a {
+  color: #414da0;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.auth-success {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #eaf6ef;
+  color: #245b3c;
+}
+
+.login-panel label small {
+  color: #52617a;
+  font-weight: 400;
+}

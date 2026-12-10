@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 
 const tokenKey = "campushire.studentToken";
 
 export default function StudentSession({ children }) {
+  const { state } = useLocation();
+const registeredEmail = state?.registeredEmail || "";
   const [token, setToken] = useState(() => sessionStorage.getItem(tokenKey));
   const [user, setUser] = useState(null);
   const [error, setError] = useState("");
@@ -100,7 +103,11 @@ export default function StudentSession({ children }) {
         </div>
 
         <h1>{token ? "Opening your workspace" : "Student sign in"}</h1>
-
+        {!token && registeredEmail && (
+  <p className="auth-success" role="status">
+    Account created. Sign in with your new password.
+  </p>
+)}
         {error && <p className="login-error" role="alert">{error}</p>}
 
         {token ? (
@@ -113,7 +120,13 @@ export default function StudentSession({ children }) {
           <form onSubmit={signIn}>
             <label>
               Email address
-              <input name="email" type="email" autoComplete="username" required />
+              <input
+  name="email"
+  type="email"
+  autoComplete="username"
+  defaultValue={registeredEmail}
+  required
+/>
             </label>
             <label>
               Password
@@ -124,6 +137,11 @@ export default function StudentSession({ children }) {
             </button>
           </form>
         )}
+        {!token && (
+  <p className="auth-switch">
+    New to CampusHire? <Link to="/signup">Create account</Link>
+  </p>
+)}
       </section>
     </main>
   );

@@ -8,6 +8,7 @@ import {
   Routes,
 } from "react-router-dom";
 import "./App.css";
+import Signup from "./Signup";
 import StudentSession from "./StudentSession";
 const pages = [
   { path: "dashboard", label: "Dashboard" },
@@ -101,6 +102,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/signup" element={<Signup />} />
         <Route path="/" element={<Navigate to="/student/dashboard" replace />} />
 
         <Route path="/student" element={
