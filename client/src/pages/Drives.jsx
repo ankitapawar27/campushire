@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useOutletContext } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 
 export default function Drives() {
   const { onSignOut } = useOutletContext();
@@ -116,6 +116,9 @@ function DriveGroup({ title, drives }) {
                 })} IST
               </time>
             </p>
+            <Link className="drive-link" to={`/student/drives/${drive._id}`}>
+  View drive →
+</Link>
           </article>
         ))}
       </div>

@@ -93,8 +93,21 @@ async function loadDriveEligibility(req, res, next) {
   }
 };
 
-router.get("/:id", requireAuth, loadDriveEligibility, (req, res) => {
-  return res.json(res.locals.driveDetails);
+router.get("/:id", requireAuth, loadDriveEligibility, async (req, res) => {
+  try {
+    const application = await Application.findOne({
+      student: req.userId,
+      drive: res.locals.driveDetails.drive._id
+    }).select("stage").lean();
+
+    return res.json({
+      ...res.locals.driveDetails,
+      application
+    });
+  } catch (error) {
+    console.error("Application lookup failed:", error.name);
+    return res.status(500).json({ message: "Unable to load application details." });
+  }
 });
 
 router.post("/:id/apply", requireAuth, loadDriveEligibility, async (req, res) => {

@@ -13,6 +13,7 @@ import StudentSession from "./StudentSession";
 import Profile from "./pages/Profile";
 import LatestApplication from "./pages/LatestApplication";
 import Drives from "./pages/Drives";
+import DriveDetails from "./pages/DriveDetails";
 const pages = [
   { path: "dashboard", label: "Dashboard" },
   { path: "drives", label: "Drives" },
@@ -124,6 +125,7 @@ export default function App() {
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="drives" element={<Drives />} />
+          <Route path="drives/:driveId" element={<DriveDetails />} />
           <Route path="applications" element={
             <PageHeading title="My Applications" description="Track your placement applications and their current stages." />
           } />

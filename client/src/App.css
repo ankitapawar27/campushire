@@ -331,3 +331,39 @@
   color: #43516a;
   font-size: 14px;
 }
+
+.drive-link {
+  display: inline-block;
+  margin-top: 16px;
+  color: #414da0;
+  font-weight: 650;
+}
+
+.drive-detail > a,
+.drive-detail .drive-card a {
+  color: #414da0;
+}
+
+.drive-detail header { margin: 24px 0; }
+.drive-detail header h1 { margin-top: 6px; }
+.drive-detail .drive-card > p { margin-top: 10px; }
+.eligibility-scroll { overflow-x: auto; }
+
+.eligibility-table {
+  width: 100%;
+  margin-top: 20px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.eligibility-table th,
+.eligibility-table td {
+  padding: 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.eligibility-table thead { background: #f1f3fb; }
+.check-pass { color: #176446; font-weight: 650; }
+.check-miss { color: #924519; font-weight: 650; }
+.application-action { margin-top: 22px; }
+.application-action button:disabled { cursor: default; transform: none; }
