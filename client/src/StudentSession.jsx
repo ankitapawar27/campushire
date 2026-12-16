@@ -71,11 +71,7 @@ const registeredEmail = state?.registeredEmail || "";
       if (!response.ok) throw new Error();
 
       const data = await response.json();
-      if (data.user.role !== "student") {
-        setError("This is the student portal. Use your student account.");
-        return;
-      }
-
+      
       sessionStorage.setItem(tokenKey, data.token);
       setToken(data.token);
     } catch {
@@ -109,11 +105,11 @@ if (user) return children(user, signOut, updateProfile);
           CampusHire
         </div>
 
-        <h1>{token ? "Opening your workspace" : "Student sign in"}</h1>
+        <h1>{token ? "Opening your workspace" : "Sign in to CampusHire"}</h1>
         {!token && registeredEmail && (
-  <p className="auth-success" role="status">
-    Account created. Sign in with your new password.
-  </p>
+  <p className="auth-switch">
+  New student? <Link to="/signup">Create a student account</Link>
+</p>
 )}
         {error && <p className="login-error" role="alert">{error}</p>}
 

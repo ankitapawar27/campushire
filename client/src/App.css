@@ -426,3 +426,25 @@
 .application-dates dt { color: #52617a; font-size: 13px; }
 .application-dates dd { margin: 4px 0 0; font-weight: 600; }
 .application-feedback { margin-top: 24px; }
+
+.officer-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+.officer-signout {
+  padding: 9px 16px;
+  border: 1px solid #bdc6d8;
+  border-radius: 9px;
+  background: white;
+  color: #253653;
+  font: inherit;
+  cursor: pointer;
+}
+
+.officer-signout:hover {
+  background: #eef0ff;
+}

@@ -15,6 +15,7 @@ import LatestApplication from "./pages/LatestApplication";
 import Drives from "./pages/Drives";
 import DriveDetails from "./pages/DriveDetails";
 import MyApplications from "./pages/MyApplications";
+import OfficerDashboard from "./pages/OfficerDashboard";
 const pages = [
   { path: "dashboard", label: "Dashboard" },
   { path: "drives", label: "Drives" },
@@ -110,17 +111,34 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/signup" element={<Signup />} />
+        <Route
+  path="/officer/dashboard"
+  element={
+    <StudentSession>
+      {(user, signOut) =>
+        user.role === "officer" ? (
+          <OfficerDashboard user={user} onSignOut={signOut} />
+        ) : (
+          <Navigate to="/student/dashboard" replace />
+        )
+      }
+    </StudentSession>
+  }
+/>
         <Route path="/" element={<Navigate to="/student/dashboard" replace />} />
-
         <Route path="/student" element={
   <StudentSession>
-    {(user, signOut, updateProfile) => (
-  <StudentLayout
-    user={user}
-    onSignOut={signOut}
-    onProfileSaved={updateProfile}
-  />
-)}
+    {(user, signOut, updateProfile) =>
+  user.role === "officer" ? (
+    <Navigate to="/officer/dashboard" replace />
+  ) : (
+    <StudentLayout
+      user={user}
+      onSignOut={signOut}
+      onProfileSaved={updateProfile}
+    />
+  )
+}
   </StudentSession>
 }>
           <Route index element={<Navigate to="dashboard" replace />} />
