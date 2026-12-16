@@ -87,36 +87,49 @@ router.get("/drives/:driveId/applicants", async (req, res) => {
   }
 });
 
-router.patch("/drives/:driveId/applicants/:applicationId/shortlist", async (req, res) => {
-  const { applicationId } = req.params;
+router.patch(
+  [
+    "/drives/:driveId/applicants/:applicationId/shortlist",
+    "/drives/:driveId/applicants/:applicationId/interview"
+  ],
+  async (req, res) => {
+    const { applicationId } = req.params;
 
-  if (!mongoose.isObjectIdOrHexString(applicationId)) {
-    return res.status(400).json({ message: "Invalid application ID." });
-  }
-
-  try {
-    const application = await Application.findOneAndUpdate(
-      {
-        _id: applicationId,
-        drive: res.locals.drive._id,
-        stage: "Applied"
-      },
-      { $set: { stage: "Shortlisted" } },
-      { new: true, runValidators: true }
-    ).select("stage updatedAt");
-
-    if (!application) {
-      return res.status(409).json({
-        message: "No application at the Applied stage matched this drive and application ID."
-      });
+    if (!mongoose.isObjectIdOrHexString(applicationId)) {
+      return res.status(400).json({ message: "Invalid application ID." });
     }
 
-    return res.json({ message: "Student shortlisted.", application });
-  } catch (error) {
-    console.error("Shortlist update failed:", error.name);
-    return res.status(500).json({ message: "Unable to shortlist the student." });
+    const moveToInterview = req.path.endsWith("/interview");
+    const currentStage = moveToInterview ? "Shortlisted" : "Applied";
+    const nextStage = moveToInterview ? "Interview" : "Shortlisted";
+
+    try {
+      const application = await Application.findOneAndUpdate(
+        {
+          _id: applicationId,
+          drive: res.locals.drive._id,
+          stage: currentStage
+        },
+        { $set: { stage: nextStage } },
+        { new: true, runValidators: true }
+      ).select("stage updatedAt");
+
+      if (!application) {
+        return res.status(409).json({
+          message: `This application must be at the ${currentStage} stage. Reload the list to check.`
+        });
+      }
+
+      return res.json({
+        message: `Application moved to ${nextStage}.`,
+        application
+      });
+    } catch (error) {
+      console.error("Application stage update failed:", error.name);
+      return res.status(500).json({ message: "Unable to update the application." });
+    }
   }
-});
+);
 
 router.get("/drives", async (req, res) => {
   try {

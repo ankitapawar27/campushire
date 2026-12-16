@@ -72,12 +72,12 @@ function OfficerView({ driveId, user, onSignOut }) {
     return () => controller.abort();
   }, [url, token, onSignOut, attempt]);
 
-  async function shortlist(applicationId) {
+  async function updateStage(applicationId, action) {
     setSavingId(applicationId);
     setError("");
 
     try {
-      const response = await fetch(`${url}/${applicationId}/shortlist`, {
+      const response = await fetch(`${url}/${applicationId}/${action}`, {
         method: "PATCH",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -88,7 +88,7 @@ function OfficerView({ driveId, user, onSignOut }) {
       }
 
       const result = await response.json();
-      if (!response.ok) throw new Error(result.message || "Unable to shortlist.");
+      if (!response.ok) throw new Error(result.message || "Unable to update the application stage.");
 
       setData(previous => ({
         ...previous,
@@ -183,16 +183,23 @@ function OfficerView({ driveId, user, onSignOut }) {
                   {application.stage}
                 </span>
 
-                {application.stage === "Applied" && (
-                  <button
-                    className="save-profile"
-                    type="button"
-                    disabled={savingId !== null}
-                    onClick={() => shortlist(application._id)}
-                  >
-                    {savingId === application._id ? "Saving…" : "Shortlist"}
-                  </button>
-                )}
+                {["Applied", "Shortlisted"].includes(application.stage) && (
+  <button
+    className="save-profile"
+    type="button"
+    disabled={savingId !== null}
+    onClick={() => {
+      const action = application.stage === "Applied" ? "shortlist" : "interview";
+      updateStage(application._id, action);
+    }}
+  >
+    {savingId === application._id
+      ? "Saving…"
+      : application.stage === "Applied"
+        ? "Shortlist"
+        : "Move to interview"}
+  </button>
+)}
               </div>
             </article>
           ))}
