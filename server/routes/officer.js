@@ -89,8 +89,12 @@ router.get("/drives/:driveId/applicants", async (req, res) => {
 
 router.patch(
   [
-    "/drives/:driveId/applicants/:applicationId/shortlist",
-    "/drives/:driveId/applicants/:applicationId/interview"
+    [
+  "/drives/:driveId/applicants/:applicationId/shortlist",
+  "/drives/:driveId/applicants/:applicationId/interview",
+  "/drives/:driveId/applicants/:applicationId/select",
+  "/drives/:driveId/applicants/:applicationId/reject"
+],
   ],
   async (req, res) => {
     const { applicationId } = req.params;
@@ -99,9 +103,15 @@ router.patch(
       return res.status(400).json({ message: "Invalid application ID." });
     }
 
-    const moveToInterview = req.path.endsWith("/interview");
-    const currentStage = moveToInterview ? "Shortlisted" : "Applied";
-    const nextStage = moveToInterview ? "Interview" : "Shortlisted";
+   const transitions = {
+  shortlist: { currentStage: "Applied", nextStage: "Shortlisted" },
+  interview: { currentStage: "Shortlisted", nextStage: "Interview" },
+  select: { currentStage: "Interview", nextStage: "Selected" },
+  reject: { currentStage: "Interview", nextStage: "Rejected" }
+};
+
+const action = req.path.replace(/\/$/, "").split("/").pop();
+const { currentStage, nextStage } = transitions[action];
 
     try {
       const application = await Application.findOneAndUpdate(

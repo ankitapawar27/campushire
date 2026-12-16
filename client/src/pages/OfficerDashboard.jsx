@@ -198,7 +198,29 @@ function OfficerView({ driveId, user, onSignOut }) {
       : application.stage === "Applied"
         ? "Shortlist"
         : "Move to interview"}
-  </button>
+        
+  </button>  
+)}
+{application.stage === "Interview" && (
+  <>
+    <button
+      type="button"
+      className="save-profile"
+      disabled={savingId !== null}
+      onClick={() => updateStage(application._id, "select")}
+    >
+      Mark selected
+    </button>
+
+    <button
+      type="button"
+      className="officer-signout"
+      disabled={savingId !== null}
+      onClick={() => updateStage(application._id, "reject")}
+    >
+      Mark rejected
+    </button>
+  </>
 )}
               </div>
             </article>
