@@ -367,3 +367,62 @@
 .check-miss { color: #924519; font-weight: 650; }
 .application-action { margin-top: 22px; }
 .application-action button:disabled { cursor: default; transform: none; }
+
+.application-entry {
+  margin-top: 22px;
+  padding: clamp(20px, 3vw, 30px);
+  background: white;
+  border: 1px solid #dce2ec;
+  border-radius: 16px;
+}
+
+.application-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.application-heading h2 {
+  margin-top: 5px;
+  font-size: 23px;
+}
+
+.stage-pill {
+  padding: 6px 13px;
+  border-radius: 20px;
+  background: #eef0ff;
+  color: #394598;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.stage-pill[data-stage="Shortlisted"],
+.stage-pill[data-stage="Selected"] {
+  background: #e7f5ed;
+  color: #196240;
+}
+
+.stage-pill[data-stage="Interview"] {
+  background: #fff2d9;
+  color: #79510b;
+}
+
+.stage-pill[data-stage="Rejected"] {
+  background: #fbecee;
+  color: #963745;
+}
+
+.application-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 44px;
+  margin: 22px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.application-dates dt { color: #52617a; font-size: 13px; }
+.application-dates dd { margin: 4px 0 0; font-weight: 600; }
+.application-feedback { margin-top: 24px; }
