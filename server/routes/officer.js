@@ -118,4 +118,18 @@ router.patch("/drives/:driveId/applicants/:applicationId/shortlist", async (req,
   }
 });
 
+router.get("/drives", async (req, res) => {
+  try {
+    const drives = await Drive.find({ createdBy: req.userId })
+      .select("company jobRole deadline")
+      .sort({ deadline: 1, _id: 1 })
+      .lean();
+
+    return res.json({ drives });
+  } catch (error) {
+    console.error("Officer drive list failed:", error.name);
+    return res.status(500).json({ message: "Unable to load your drives." });
+  }
+});
+
 module.exports = router;

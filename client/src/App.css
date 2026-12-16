@@ -448,3 +448,24 @@
 .officer-signout:hover {
   background: #eef0ff;
 }
+
+.officer-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.officer-list-row:last-child { border-bottom: 0; }
+.officer-list-row h3 { margin: 4px 0; }
+.officer-list-row .drive-link { margin: 0; }
+
+.officer-row-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}

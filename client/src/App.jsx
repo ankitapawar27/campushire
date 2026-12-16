@@ -111,20 +111,23 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/signup" element={<Signup />} />
-        <Route
-  path="/officer/dashboard"
-  element={
-    <StudentSession>
-      {(user, signOut) =>
-        user.role === "officer" ? (
-          <OfficerDashboard user={user} onSignOut={signOut} />
-        ) : (
-          <Navigate to="/student/dashboard" replace />
-        )
-      }
-    </StudentSession>
-  }
-/>
+        {["/officer/dashboard", "/officer/drives/:driveId/applicants"].map(path => (
+  <Route
+    key={path}
+    path={path}
+    element={
+      <StudentSession>
+        {(user, signOut) =>
+          user.role === "officer" ? (
+            <OfficerDashboard user={user} onSignOut={signOut} />
+          ) : (
+            <Navigate to="/student/dashboard" replace />
+          )
+        }
+      </StudentSession>
+    }
+  />
+))}
         <Route path="/" element={<Navigate to="/student/dashboard" replace />} />
         <Route path="/student" element={
   <StudentSession>

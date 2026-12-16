@@ -1,16 +1,54 @@
 import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+
+const deadlineFormat = new Intl.DateTimeFormat("en-IN", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "Asia/Kolkata",
+});
 
 export default function OfficerDashboard({ user, onSignOut }) {
-  const [access, setAccess] = useState("checking");
+  const { driveId } = useParams();
+
+  return (
+    <main className="workspace">
+      <div className="officer-topbar">
+        <Link className="login-brand" to="/officer/dashboard">
+          <img src="/campushire-mark.svg" width="38" height="38" alt="" />
+          CampusHire
+        </Link>
+        <button className="officer-signout" type="button" onClick={onSignOut}>
+          Sign out
+        </button>
+      </div>
+
+      <OfficerView
+        key={driveId || "dashboard"}
+        driveId={driveId}
+        user={user}
+        onSignOut={onSignOut}
+      />
+    </main>
+  );
+}
+
+function OfficerView({ driveId, user, onSignOut }) {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState("");
+  const [savingId, setSavingId] = useState(null);
+  const [attempt, setAttempt] = useState(0);
+
+  const token = sessionStorage.getItem("campushire.studentToken");
+  const url = driveId
+    ? `/api/officer/drives/${driveId}/applicants`
+    : "/api/officer/drives";
 
   useEffect(() => {
     const controller = new AbortController();
 
-    async function checkAccess() {
+    async function load() {
       try {
-        const token = sessionStorage.getItem("campushire.studentToken");
-
-        const response = await fetch("/api/officer/access", {
+        const response = await fetch(url, {
           headers: { Authorization: `Bearer ${token}` },
           signal: controller.signal,
         });
@@ -20,45 +58,135 @@ export default function OfficerDashboard({ user, onSignOut }) {
           return;
         }
 
-        if (!response.ok) throw new Error();
-        setAccess("confirmed");
-      } catch {
-        if (!controller.signal.aborted) setAccess("error");
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "Unable to load this page.");
+
+        setData(result);
+        setError("");
+      } catch (err) {
+        if (!controller.signal.aborted) setError(err.message);
       }
     }
 
-    checkAccess();
+    load();
     return () => controller.abort();
-  }, [onSignOut]);
+  }, [url, token, onSignOut, attempt]);
+
+  async function shortlist(applicationId) {
+    setSavingId(applicationId);
+    setError("");
+
+    try {
+      const response = await fetch(`${url}/${applicationId}/shortlist`, {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (response.status === 401 || response.status === 403) {
+        onSignOut();
+        return;
+      }
+
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || "Unable to shortlist.");
+
+      setData(previous => ({
+        ...previous,
+        applicants: previous.applicants.map(application =>
+          application._id === applicationId
+            ? { ...application, stage: result.application.stage }
+            : application
+        ),
+      }));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSavingId(null);
+    }
+  }
 
   return (
-    <main className="workspace">
-      <div className="officer-topbar">
-        <div className="login-brand">
-          <img src="/campushire-mark.svg" width="38" height="38" alt="" />
-          CampusHire
+    <>
+      {driveId && <Link to="/officer/dashboard">← Back to my drives</Link>}
+
+      <h1>{driveId ? "Drive applicants" : "Placement officer dashboard"}</h1>
+
+      <p className="page-intro">
+        {driveId
+          ? data && `${data.drive.company} · ${data.drive.jobRole}`
+          : `Welcome, ${user.name}.`}
+      </p>
+
+      {error && (
+        <div className="application-feedback" role="alert">
+          <p>{error}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setError("");
+              setAttempt(value => value + 1);
+            }}
+          >
+            Reload list
+          </button>
         </div>
+      )}
 
-        <button className="officer-signout" type="button" onClick={onSignOut}>
-          Sign out
-        </button>
-      </div>
+      {!data && !error && <p role="status">Loading…</p>}
 
-      <h1>Placement officer dashboard</h1>
-      <p className="page-intro">Welcome, {user.name}.</p>
+      {data && !driveId && (
+        <section className="application-entry">
+          <h2>My published drives</h2>
+          {data.drives.length === 0 && <p>You haven’t published a drive yet.</p>}
 
-      <section className="application-entry">
-        <h2>Officer account</h2>
-        <p>{user.email}</p>
+          {data.drives.map(drive => (
+            <article className="officer-list-row" key={drive._id}>
+              <div>
+                <p className="drive-company">{drive.company}</p>
+                <h3>{drive.jobRole}</h3>
+                <p>Deadline · {deadlineFormat.format(new Date(drive.deadline))} IST</p>
+              </div>
+              <Link className="drive-link" to={`/officer/drives/${drive._id}/applicants`}>
+                View applicants →
+              </Link>
+            </article>
+          ))}
+        </section>
+      )}
 
-        {access === "checking" && <p role="status">Checking officer access…</p>}
-        {access === "confirmed" && <p role="status">Placement officer access confirmed.</p>}
-        {access === "error" && (
-          <p role="alert">
-            Couldn’t verify access. Check that the backend is running, then refresh.
-          </p>
-        )}
-      </section>
-    </main>
+      {data && driveId && (
+        <section className="application-entry">
+          <h2>Applicants ({data.applicants.length})</h2>
+          {data.applicants.length === 0 && <p>No students have applied yet.</p>}
+
+          {data.applicants.map(application => (
+            <article className="officer-list-row" key={application._id}>
+              <div>
+                <h3>{application.student?.name ?? "Former student"}</h3>
+                <p>{application.student?.email}</p>
+                <p>CGPA · {application.student?.academicProfile?.cgpa ?? "Unavailable"}</p>
+              </div>
+
+              <div className="officer-row-actions">
+                <span className="stage-pill" data-stage={application.stage}>
+                  {application.stage}
+                </span>
+
+                {application.stage === "Applied" && (
+                  <button
+                    className="save-profile"
+                    type="button"
+                    disabled={savingId !== null}
+                    onClick={() => shortlist(application._id)}
+                  >
+                    {savingId === application._id ? "Saving…" : "Shortlist"}
+                  </button>
+                )}
+              </div>
+            </article>
+          ))}
+        </section>
+      )}
+    </>
   );
 }
