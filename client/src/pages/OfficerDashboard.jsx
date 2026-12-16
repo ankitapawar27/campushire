@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 
 const deadlineFormat = new Intl.DateTimeFormat("en-IN", {
   dateStyle: "medium",
@@ -37,7 +37,7 @@ function OfficerView({ driveId, user, onSignOut }) {
   const [error, setError] = useState("");
   const [savingId, setSavingId] = useState(null);
   const [attempt, setAttempt] = useState(0);
-
+  const { state } = useLocation();
   const token = sessionStorage.getItem("campushire.studentToken");
   const url = driveId
     ? `/api/officer/drives/${driveId}/applicants`
@@ -136,7 +136,18 @@ function OfficerView({ driveId, user, onSignOut }) {
 
       {data && !driveId && (
         <section className="application-entry">
-          <h2>My published drives</h2>
+          <div className="officer-section-heading">
+  <h2>My published drives</h2>
+  <Link className="publish-drive-link" to="/officer/drives/new">
+    + Create drive
+  </Link>
+</div>
+
+{state?.publishedCompany && (
+  <p className="auth-success" role="status">
+    Drive published for {state.publishedCompany}.
+  </p>
+)}
           {data.drives.length === 0 && <p>You haven’t published a drive yet.</p>}
 
           {data.drives.map(drive => (

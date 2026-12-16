@@ -16,6 +16,7 @@ import Drives from "./pages/Drives";
 import DriveDetails from "./pages/DriveDetails";
 import MyApplications from "./pages/MyApplications";
 import OfficerDashboard from "./pages/OfficerDashboard";
+import CreateDrive from "./pages/CreateDrive";
 const pages = [
   { path: "dashboard", label: "Dashboard" },
   { path: "drives", label: "Drives" },
@@ -127,7 +128,22 @@ export default function App() {
       </StudentSession>
     }
   />
+  
 ))}
+<Route
+  path="/officer/drives/new"
+  element={
+    <StudentSession>
+      {(user, signOut) =>
+        user.role === "officer" ? (
+          <CreateDrive onSignOut={signOut} />
+        ) : (
+          <Navigate to="/student/dashboard" replace />
+        )
+      }
+    </StudentSession>
+  }
+/>
         <Route path="/" element={<Navigate to="/student/dashboard" replace />} />
         <Route path="/student" element={
   <StudentSession>

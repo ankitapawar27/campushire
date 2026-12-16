@@ -469,3 +469,39 @@
   flex-wrap: wrap;
   gap: 12px;
 }
+
+.create-drive-title { margin-top: 20px; }
+
+.create-drive-form {
+  max-width: 900px;
+  margin-top: 24px;
+}
+
+.create-drive-form h2 { margin-bottom: 18px; }
+.create-drive-form .profile-form-grid + h2 { margin-top: 32px; }
+
+.create-drive-form small {
+  color: #52617a;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.officer-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.publish-drive-link {
+  padding: 11px 18px;
+  border-radius: 9px;
+  background: #414da0;
+  color: white;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.publish-drive-link:hover { background: #303c86; }
