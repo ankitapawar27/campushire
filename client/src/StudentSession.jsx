@@ -92,7 +92,14 @@ const registeredEmail = state?.registeredEmail || "";
     setError("");
   }
 
-  if (user) return children(user, signOut);
+  function updateProfile(academicProfile) {
+  setUser(previous => ({
+    ...previous,
+    academicProfile,
+  }));
+}
+
+if (user) return children(user, signOut, updateProfile);
 
   return (
     <main className="login-page">

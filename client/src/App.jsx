@@ -10,6 +10,7 @@ import {
 import "./App.css";
 import Signup from "./Signup";
 import StudentSession from "./StudentSession";
+import Profile from "./pages/Profile";
 const pages = [
   { path: "dashboard", label: "Dashboard" },
   { path: "drives", label: "Drives" },
@@ -17,7 +18,7 @@ const pages = [
   { path: "profile", label: "Profile" },
 ];
 
-function StudentLayout({ user, onSignOut }) {
+function StudentLayout({ user, onSignOut, onProfileSaved }) {
   const words = user.name.trim().split(/\s+/);
   const initials = (
     words[0][0] + (words.length > 1 ? words[words.length - 1][0] : "")
@@ -62,7 +63,7 @@ function StudentLayout({ user, onSignOut }) {
       </aside>
 
       <main className="workspace">
-        <Outlet />
+        <Outlet context={{ user, onProfileSaved, onSignOut }} />
       </main>
     </div>
   );
@@ -107,7 +108,13 @@ export default function App() {
 
         <Route path="/student" element={
   <StudentSession>
-    {(user, signOut) => <StudentLayout user={user} onSignOut={signOut} />}
+    {(user, signOut, updateProfile) => (
+  <StudentLayout
+    user={user}
+    onSignOut={signOut}
+    onProfileSaved={updateProfile}
+  />
+)}
   </StudentSession>
 }>
           <Route index element={<Navigate to="dashboard" replace />} />
@@ -118,9 +125,7 @@ export default function App() {
           <Route path="applications" element={
             <PageHeading title="My Applications" description="Track your placement applications and their current stages." />
           } />
-          <Route path="profile" element={
-            <PageHeading title="Profile" description="Your account and academic details for placement eligibility." />
-          } />
+          <Route path="profile" element={<Profile />} />
         </Route>
 
         <Route path="*" element={
