@@ -131,4 +131,28 @@ router.post("/:id/apply", requireAuth, loadDriveEligibility, async (req, res) =>
   }
 });
 
+router.get("/", requireAuth, async (req, res) => {
+  try {
+    const student = await User.findById(req.userId).select("role");
+
+    if (!student) {
+      return res.status(401).json({ message: "This account no longer exists." });
+    }
+
+    if (student.role !== "student") {
+      return res.status(403).json({ message: "A student account is required." });
+    }
+
+    const drives = await Drive.find()
+      .select("company jobRole deadline course graduationYear minCgpa maxBacklogs")
+      .sort({ deadline: 1, _id: 1 })
+      .lean();
+
+    return res.json({ drives });
+  } catch (error) {
+    console.error("Drive list failed:", error.name);
+    return res.status(500).json({ message: "Unable to load placement drives." });
+  }
+});
+
 module.exports = router;

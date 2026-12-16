@@ -275,3 +275,59 @@
   border-radius: 6px;
   cursor: pointer;
 }
+
+.drive-search {
+  display: grid;
+  gap: 8px;
+  max-width: 480px;
+  margin: 26px 0;
+  font-weight: 600;
+}
+
+.drive-search input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #b6c2d5;
+  border-radius: 10px;
+  background: white;
+  color: #17243b;
+  font: inherit;
+  font-weight: 400;
+}
+
+.drive-group { margin-top: 28px; }
+.drive-group h2 { margin-bottom: 14px; font-size: 21px; }
+.drive-group h2 span { color: #52617a; font-weight: 400; }
+
+.drive-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+  gap: 18px;
+}
+
+.drive-card {
+  padding: 24px;
+  border: 1px solid #dce2ec;
+  border-radius: 16px;
+  background: white;
+}
+
+.drive-company { color: #4754a7; font-weight: 650; }
+.drive-card h3 { margin-top: 6px; font-size: 24px; }
+
+.drive-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 22px 0;
+}
+
+.drive-facts dt { color: #52617a; font-size: 13px; }
+.drive-facts dd { margin: 4px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+
+.drive-deadline {
+  padding-top: 14px;
+  border-top: 1px solid #e2e8f0;
+  color: #43516a;
+  font-size: 14px;
+}
