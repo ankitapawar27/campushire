@@ -11,6 +11,7 @@ import "./App.css";
 import Signup from "./Signup";
 import StudentSession from "./StudentSession";
 import Profile from "./pages/Profile";
+import LatestApplication from "./pages/LatestApplication";
 const pages = [
   { path: "dashboard", label: "Dashboard" },
   { path: "drives", label: "Drives" },
@@ -68,6 +69,8 @@ function StudentLayout({ user, onSignOut, onProfileSaved }) {
     </div>
   );
 }
+
+<LatestApplication />
 
 function Dashboard() {
   return (
