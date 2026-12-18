@@ -505,3 +505,27 @@
 }
 
 .publish-drive-link:hover { background: #303c86; }
+
+.signup-role-switch {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 22px;
+  background: #eef0f8;
+  border-radius: 10px;
+}
+
+.signup-role-switch a {
+  flex: 1;
+  padding: 10px 6px;
+  border-radius: 7px;
+  color: #34415c;
+  text-align: center;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.signup-role-switch a[aria-current="page"] {
+  background: #414da0;
+  color: white;
+}

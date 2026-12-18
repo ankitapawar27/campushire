@@ -112,6 +112,7 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/signup" element={<Signup />} />
+<Route path="/signup/officer" element={<Signup isOfficer />} />
         {["/officer/dashboard", "/officer/drives/:driveId/applicants"].map(path => (
   <Route
     key={path}

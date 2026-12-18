@@ -107,9 +107,10 @@ if (user) return children(user, signOut, updateProfile);
 
         <h1>{token ? "Opening your workspace" : "Sign in to CampusHire"}</h1>
         {!token && registeredEmail && (
-  <p className="auth-switch">
-  New student? <Link to="/signup">Create a student account</Link>
-</p>
+  <div className="auth-switch">
+  <p><Link to="/signup">Create a student account</Link></p>
+  <p><Link to="/signup/officer">Create a placement officer account</Link></p>
+</div>
 )}
         {error && <p className="login-error" role="alert">{error}</p>}
 

@@ -6,7 +6,19 @@ const router = express.Router();
 const requireAuth = require("../middleware/requireAuth");
 
 router.post("/register", async (req, res) => {
-  const { name, email, password } = req.body || {};
+  const { name, email, password, accountType = "student", inviteCode } = req.body || {};
+
+if (!["student", "officer"].includes(accountType)) {
+  return res.status(400).json({ message: "Choose a valid account type." });
+}
+
+if (accountType === "officer") {
+  const expectedCode = process.env.OFFICER_INVITE_CODE;
+
+  if (!expectedCode || typeof inviteCode !== "string" || inviteCode !== expectedCode) {
+    return res.status(403).json({ message: "A valid officer invitation code is required." });
+  }
+}
 
   if (typeof name !== "string" || !name.trim()) {
     return res.status(400).json({ message: "Please enter your name." });
@@ -31,11 +43,11 @@ router.post("/register", async (req, res) => {
       name: name.trim(),
       email: email.trim().toLowerCase(),
       passwordHash,
-      role: "student"
+      role: accountType
     });
 
     return res.status(201).json({
-      message: "Student account created.",
+      message: "Account created.",
       user: {
         id: user.id,
         name: user.name,

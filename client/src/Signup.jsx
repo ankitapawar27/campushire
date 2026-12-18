@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-export default function Signup() {
+export default function Signup({ isOfficer = false }) {
   const navigate = useNavigate();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -31,7 +31,13 @@ export default function Signup() {
       const response = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password }),
+        body: JSON.stringify({
+  name,
+  email,
+  password,
+  accountType: isOfficer ? "officer" : "student",
+  ...(isOfficer && { inviteCode: form.get("inviteCode") }),
+}),
       });
 
       const data = await response.json();
@@ -41,10 +47,34 @@ export default function Signup() {
         return;
       }
 
-      navigate("/student/dashboard", {
-        replace: true,
-        state: { registeredEmail: email },
-      });
+      if (isOfficer) {
+  // Registration succeeded. Use the existing login API to start the session.
+  try {
+    const loginResponse = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+
+    if (!loginResponse.ok) throw new Error();
+
+    const login = await loginResponse.json();
+    sessionStorage.setItem("campushire.studentToken", login.token);
+    navigate("/officer/dashboard", { replace: true });
+  } catch {
+    // The account already exists, so let the officer sign in normally.
+    navigate("/officer/dashboard", {
+      replace: true,
+      state: { registeredEmail: email },
+    });
+  }
+  return;
+}
+
+navigate("/student/dashboard", {
+  replace: true,
+  state: { registeredEmail: email },
+});
     } catch {
       setError("Couldn’t reach CampusHire. Please try again.");
     } finally {
@@ -60,8 +90,16 @@ export default function Signup() {
           CampusHire
         </div>
 
-        <h1>Create a student account</h1>
+        <h1>{isOfficer ? "Create a placement officer account" : "Create a student account"}</h1>
 
+<nav className="signup-role-switch" aria-label="Choose account type">
+  <Link to="/signup" aria-current={!isOfficer ? "page" : undefined}>
+    Student
+  </Link>
+  <Link to="/signup/officer" aria-current={isOfficer ? "page" : undefined}>
+    Placement officer
+  </Link>
+</nav>
         <form onSubmit={register}>
           <label>
             Full name
@@ -97,6 +135,19 @@ export default function Signup() {
           </label>
 
           {error && <p className="login-error" role="alert">{error}</p>}
+
+          {isOfficer && (
+  <label>
+    Officer invitation code
+    <input
+      name="inviteCode"
+      type="password"
+      autoComplete="off"
+      required
+    />
+    <small>Use the code provided by your placement coordinator.</small>
+  </label>
+)}
 
           <button type="submit" disabled={busy}>
             {busy ? "Creating account…" : "Create account"}
