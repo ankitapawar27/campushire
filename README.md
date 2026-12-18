@@ -2,7 +2,7 @@
 
 **CampusHire is a campus placement portal built with MongoDB, Express, React, and Node.js.** Students can see which placement drives they qualify for, apply before the deadline, and track each hiring decision. Placement officers can publish drives, review applicants, and record interview outcomes.
 
-I built CampusHire as my final-year BCS project to bring the student and placement officer workflows into one application.
+I built CampusHire to bring the student and placement officer workflows into one application.
 
 ## How it works
 
@@ -184,5 +184,5 @@ Use separate accounts to demonstrate the workflow. The officer publishes a drive
 
 ## Author
 
-**Ankita Pawar** · Final-year BCS project  
+**Ankita Pawar** 
 [GitHub profile](https://github.com/ankitapawar27)
